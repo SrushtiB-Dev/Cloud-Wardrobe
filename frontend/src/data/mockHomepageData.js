@@ -1,3 +1,5 @@
+import { MOCK_PRODUCTS } from './mockProducts';
+
 export const ANNOUNCEMENTS = [
   'Flat 10% Platform Fee for Lenders — Keep 90% of Every Rental!',
   'Verified Peer-to-Peer Wardrobes • Quality Checked & Dry-Cleaned',
@@ -100,56 +102,7 @@ export const SHOP_BY_CATEGORY = [
   },
 ];
 
-export const TRENDING_PRODUCTS = [
-  {
-    id: 'cw-101',
-    name: 'Emerald Zari Silk Lehenga Set',
-    category: 'Ethnic Wear',
-    size: 'M',
-    condition: 'Like New',
-    pricePerDay: 1499,
-    available: true,
-    ownerName: 'Ananya S.',
-    image:
-      'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    id: 'cw-102',
-    name: 'Midnight Velvet Tailored Tuxedo',
-    category: 'Men',
-    size: 'L',
-    condition: 'Mint',
-    pricePerDay: 1299,
-    available: true,
-    ownerName: 'Rohan M.',
-    image:
-      'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    id: 'cw-103',
-    name: 'Champagne Satin Draped Gown',
-    category: 'Occasion Wear',
-    size: 'S',
-    condition: 'Like New',
-    pricePerDay: 1199,
-    available: true,
-    ownerName: 'Meera K.',
-    image:
-      'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    id: 'cw-104',
-    name: 'Ivory Chikankari Anarkali',
-    category: 'Women',
-    size: 'M',
-    condition: 'Gently Used',
-    pricePerDay: 899,
-    available: false,
-    ownerName: 'Priya V.',
-    image:
-      'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=700&q=80',
-  },
-];
+export const TRENDING_PRODUCTS = MOCK_PRODUCTS.filter((p) => p.isTrending);
 
 export const OCCASIONS = [
   {
@@ -186,56 +139,7 @@ export const OCCASIONS = [
   },
 ];
 
-export const NEWLY_ADDED_PRODUCTS = [
-  {
-    id: 'cw-201',
-    name: 'Forest Green Bandhgala Jacket',
-    category: 'Men',
-    size: 'M',
-    condition: 'Like New',
-    pricePerDay: 999,
-    available: true,
-    ownerName: 'Kabir R.',
-    image:
-      'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    id: 'cw-202',
-    name: 'Structured Wool Trench Coat',
-    category: 'Western Wear',
-    size: 'S',
-    condition: 'Mint',
-    pricePerDay: 749,
-    available: true,
-    ownerName: 'Nisha T.',
-    image:
-      'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    id: 'cw-203',
-    name: 'Handwoven Banarasi Silk Saree',
-    category: 'Ethnic Wear',
-    size: 'Free Size',
-    condition: 'Like New',
-    pricePerDay: 1350,
-    available: true,
-    ownerName: 'Kavya D.',
-    image:
-      'https://images.unsplash.com/photo-1610030469668-8e9f641aaf27?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    id: 'cw-204',
-    name: 'Gold Embellished Clutch & Potli',
-    category: 'Accessories',
-    size: 'One Size',
-    condition: 'Mint',
-    pricePerDay: 399,
-    available: true,
-    ownerName: 'Sanya P.',
-    image:
-      'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80',
-  },
-];
+export const NEWLY_ADDED_PRODUCTS = MOCK_PRODUCTS.filter((p) => p.isNewArrival);
 
 export const HOW_IT_WORKS_STEPS = [
   {

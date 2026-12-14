@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
+import ProductListingPage from './pages/ProductListingPage';
+import ProductDetailsPage from './pages/ProductDetailsPage';
 import PlaceholderRoutePage from './pages/PlaceholderRoutePage';
 
 export default function App() {
@@ -7,26 +9,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route
-          path="/products"
-          element={
-            <PlaceholderRoutePage
-              title="Browse Rental Wardrobe"
-              phase="Phase 2"
-              description="The full marketplace product listing page with sidebar filters, mobile filter drawer, sorting, and live backend data will be built in Phase 2."
-            />
-          }
-        />
-        <Route
-          path="/products/:id"
-          element={
-            <PlaceholderRoutePage
-              title="Outfit Details & Booking"
-              phase="Phase 2"
-              description="The product detail page with gallery, rental date availability, security deposit breakdown, and booking flow will be built in Phase 2."
-            />
-          }
-        />
+        <Route path="/products" element={<ProductListingPage />} />
+        <Route path="/products/:id" element={<ProductDetailsPage />} />
         <Route
           path="/login"
           element={

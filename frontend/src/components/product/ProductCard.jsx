@@ -2,8 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, CheckCircle2, Clock } from 'lucide-react';
 
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=80';
+
 export default function ProductCard({ product }) {
   const [wishlisted, setWishlisted] = useState(Boolean(product.isWishlisted));
+  const [imgSrc, setImgSrc] = useState(product.image || product.images?.[0] || FALLBACK_IMAGE);
 
   const handleToggleWishlist = (e) => {
     e.preventDefault();
@@ -16,9 +20,10 @@ export default function ProductCard({ product }) {
       {/* Image + Wishlist + Availability */}
       <Link to={`/products/${product.id}`} className="relative block aspect-[3/4] overflow-hidden bg-ivory">
         <img
-          src={product.image}
+          src={imgSrc}
           alt={product.name}
           loading="lazy"
+          onError={() => setImgSrc(FALLBACK_IMAGE)}
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
         />
 
