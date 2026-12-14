@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-ivory: #FAF7F2;
+  --color-forest: #1B3B2B;
+  --color-gold: #C5A059;
+  --color-charcoal: #292929;
+  --color-white: #FFFFFF;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer components {
+  .container-marketplace {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-forest text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 hover:bg-forest-dark active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-white text-forest border border-forest/25 font-medium px-5 py-2.5 rounded-lg transition-all duration-200 hover:border-forest hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 bg-gold text-charcoal font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 hover:bg-gold-light active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
