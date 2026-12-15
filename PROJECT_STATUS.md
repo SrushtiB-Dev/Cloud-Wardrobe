@@ -1,6 +1,42 @@
 # Cloud-Wardrobe — Project Status
 
-## Current Phase: Phase 2 Complete
+## Current Phase: Phase 3 Complete
+
+### Phase 3: Authentication & Backend Foundation
+**Status:** Completed
+
+#### Completed Work
+- Built Express.js + Mongoose backend foundation (`backend/src/app.js`, `backend/src/server.js`, `backend/src/config/{env,db}.js`).
+- Implemented `User` Mongoose model (`backend/src/models/User.js`) with `customer` and `admin` roles only, normalized unique email, bcryptjs password hashing, account status, address subdocument, and password reset token fields + indexes.
+- Implemented JWT HTTP-only cookie authentication, `authenticate` & `authorizeRoles` middleware, `express-validator` request validation, `express-rate-limit` on login and password reset endpoints, and safe error handling.
+- Implemented Nodemailer email service (`backend/src/services/emailService.js`) with honest status reporting when SMTP credentials are not configured.
+- Added controlled admin seed script (`backend/src/utils/seedAdmin.js`); public admin registration is disabled.
+- Implemented backend API endpoints:
+  - `POST /api/auth/register`
+  - `POST /api/auth/login`
+  - `POST /api/auth/logout`
+  - `GET /api/auth/me`
+  - `POST /api/auth/forgot-password`
+  - `POST /api/auth/reset-password`
+  - `PATCH /api/auth/change-password`
+  - `PATCH /api/users/profile`
+- Integrated frontend authentication (`AuthContext.jsx`, `api.js` with `withCredentials: true`, `ProtectedRoute.jsx`, `AuthLayout.jsx`) and built `LoginPage.jsx` (Customer + Admin portal), `RegisterPage.jsx`, `ForgotPasswordPage.jsx`, and `ResetPasswordPage.jsx`.
+- Updated `Navbar.jsx`, `MobileBottomNav.jsx`, `PlaceholderRoutePage.jsx`, and `App.jsx` with role-based route protection (`/dashboard`, `/wishlist`, `/cart`, `/admin`).
+
+#### Setup Instructions (Backend)
+1. Copy `backend/.env.example` to `backend/.env` and configure `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL`, `SMTP_*`, and `ADMIN_SEED_*`.
+2. Start MongoDB, then run `npm run seed:admin` inside `backend/` to create the initial admin account.
+3. Run `npm run dev` in `backend/` (port `5000`) and `npm run dev` in `frontend/` (port `5173`).
+
+#### Test Results
+- `npm run build` in `frontend/` passed (`vite v5.4.21`, 1678 modules transformed, 0 errors).
+- `npm test` in `backend/` ran 8 tests across 2 suites: 7 validation/security tests passed, 0 failed, 1 DB-backed integration test skipped because the local MongoDB service is stopped.
+
+#### Remaining Limitations
+- Local MongoDB service was stopped during verification, so the DB-backed integration test in `backend/tests/auth.test.js` was skipped.
+- SMTP credentials are placeholders in `.env.example`; password reset emails require configuring `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` in `backend/.env`.
+
+---
 
 ### Phase 2: Product Listing, Filters, Sorting & Product Details
 **Status:** Completed
@@ -64,7 +100,6 @@
 - `npm run build` in `frontend/` passed (`vite v5.4.21`, 1606 modules transformed, 0 errors).
 
 #### Pending Tasks (Next Phases)
-- Phase 3: Authentication, Mongoose models, and Express backend APIs.
 - Phase 4: Customer dashboard & clothing listing management.
 - Phase 5: Rental booking, availability validation, and owner request workflow.
 - Phase 6: Razorpay test mode integration, 10% commission tracking, refunds, and payouts.

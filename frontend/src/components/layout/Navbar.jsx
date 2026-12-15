@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Heart, ShoppingBag, User, PlusCircle } from 'lucide-react';
+import { Search, Heart, ShoppingBag, User, PlusCircle, LogOut } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -66,14 +73,38 @@ export default function Navbar() {
               Lend Clothes
             </Link>
 
-            <Link
-              to="/login"
-              className="flex items-center gap-1.5 text-charcoal hover:text-forest transition-colors p-1.5 sm:px-2 sm:py-1.5 rounded-lg"
-              aria-label="Account and Login"
-            >
-              <User className="w-5 h-5" />
-              <span className="hidden sm:inline text-sm font-medium">Account</span>
-            </Link>
+            {isAuthenticated ? (
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Link
+                  to={isAdmin ? '/admin' : '/dashboard'}
+                  className="flex items-center gap-1.5 text-forest hover:text-forest-dark transition-colors p-1.5 sm:px-2 sm:py-1.5 rounded-lg"
+                  aria-label="Account dashboard"
+                >
+                  <User className="w-5 h-5" />
+                  <span className="hidden sm:inline text-sm font-semibold">
+                    {user?.name?.split(' ')[0] || 'Account'}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="p-1.5 rounded-lg text-charcoal-light hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="flex items-center gap-1.5 text-charcoal hover:text-forest transition-colors p-1.5 sm:px-2 sm:py-1.5 rounded-lg"
+                aria-label="Account and Login"
+              >
+                <User className="w-5 h-5" />
+                <span className="hidden sm:inline text-sm font-medium">Account</span>
+              </Link>
+            )}
 
             <Link
               to="/wishlist"
