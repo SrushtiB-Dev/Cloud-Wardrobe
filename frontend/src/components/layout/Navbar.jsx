@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Heart, ShoppingBag, User, PlusCircle, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useShop } from '../../context/ShopContext';
 
 export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { wishlistCount, cartCount } = useShop();
 
   const handleLogout = async () => {
     await logout();
@@ -66,7 +68,7 @@ export default function Navbar() {
           {/* Right Action Links */}
           <nav className="flex items-center gap-2 sm:gap-5 shrink-0" aria-label="User actions">
             <Link
-              to="/dashboard?tab=add-clothing"
+              to="/dashboard?tab=lend&section=add-listing"
               className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-forest border border-forest/25 px-3.5 py-2 rounded-lg hover:bg-forest hover:text-white transition-all"
             >
               <PlusCircle className="w-4 h-4" />
@@ -113,6 +115,11 @@ export default function Navbar() {
             >
               <Heart className="w-5 h-5" />
               <span className="hidden sm:inline text-sm font-medium">Wishlist</span>
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 sm:static sm:ml-0.5 bg-forest text-white text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full inline-flex items-center justify-center">
+                  {wishlistCount}
+                </span>
+              )}
             </Link>
 
             <Link
@@ -123,7 +130,7 @@ export default function Navbar() {
               <ShoppingBag className="w-5 h-5" />
               <span className="hidden sm:inline text-sm font-medium">Cart</span>
               <span className="absolute -top-0.5 -right-0.5 sm:static sm:ml-0.5 bg-gold text-charcoal text-[10px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full inline-flex items-center justify-center">
-                0
+                {cartCount}
               </span>
             </Link>
           </nav>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   ChevronRight,
   ChevronLeft,
@@ -12,27 +12,71 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  ShoppingBag,
   X,
 } from 'lucide-react';
 import MainLayout from '../components/layout/MainLayout';
 import ProductGrid from '../components/product/ProductGrid';
 import { fetchProductById, isProductAvailableForDates } from '../services/productService';
+import { useAuth } from '../context/AuthContext';
+import { useShop } from '../context/ShopContext';
+import { getApiErrorMessage } from '../services/api';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated, isCustomer } = useAuth();
+  const { isInWishlist, toggleWishlist, addToCart } = useShop();
+
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedImgIdx, setSelectedImgIdx] = useState(0);
-  const [wishlisted, setWishlisted] = useState(false);
 
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [cartFeedback, setCartFeedback] = useState({ type: '', message: '' });
+  const [addingToCart, setAddingToCart] = useState(false);
+
+  const wishlisted = product ? isInWishlist(product.id) : false;
+
+  const handleToggleWishlist = async () => {
+    if (!isAuthenticated || !isCustomer) {
+      navigate('/login');
+      return;
+    }
+    if (!product) return;
+    await toggleWishlist(product.id);
+  };
+
+  const handleAddToCart = async () => {
+    setCartFeedback({ type: '', message: '' });
+    if (!isAuthenticated || !isCustomer) {
+      navigate('/login');
+      return;
+    }
+    if (!startDate || !endDate) {
+      setCartFeedback({ type: 'error', message: 'Please select rental start and return dates.' });
+      return;
+    }
+    setAddingToCart(true);
+    try {
+      await addToCart({ productId: product.id, startDate, endDate });
+      setCartFeedback({ type: 'success', message: 'Added to your rental cart!' });
+    } catch (err) {
+      setCartFeedback({
+        type: 'error',
+        message: getApiErrorMessage(err, 'Unable to add item to cart.'),
+      });
+    } finally {
+      setAddingToCart(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -402,19 +446,43 @@ export default function ProductDetailsPage() {
                 </div>
               </div>
 
+              {cartFeedback.message && (
+                <div
+                  className={`flex items-center justify-between gap-2 text-xs font-medium px-3.5 py-2.5 rounded-lg border ${
+                    cartFeedback.type === 'success'
+                      ? 'bg-forest/10 border-forest/20 text-forest'
+                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                  }`}
+                >
+                  <span>{cartFeedback.message}</span>
+                  {cartFeedback.type === 'success' && (
+                    <Link to="/cart" className="font-bold underline">
+                      View Cart
+                    </Link>
+                  )}
+                </div>
+              )}
+
               {/* Actions */}
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
                   type="button"
-                  disabled={!canRent}
-                  onClick={() => setBookingModalOpen(true)}
+                  disabled={!canRent || addingToCart}
+                  onClick={handleAddToCart}
                   className="btn-primary flex-1 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {startDate && endDate ? 'Rent Now' : 'Select Dates to Rent'}
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>
+                    {addingToCart
+                      ? 'Adding...'
+                      : startDate && endDate
+                      ? 'Add to Rental Cart'
+                      : 'Select Dates to Rent'}
+                  </span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setWishlisted((prev) => !prev)}
+                  onClick={handleToggleWishlist}
                   className="btn-secondary py-3 px-5"
                 >
                   <Heart

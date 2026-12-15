@@ -7,7 +7,7 @@ import { createApp } from '../src/app.js';
 import User from '../src/models/User.js';
 
 const app = createApp();
-const TEST_DB_URI = process.env.TEST_MONGODB_URI || 'mongodb://localhost:27017/cloud-wardrobe-test';
+const TEST_DB_URI = process.env.TEST_MONGODB_URI || 'mongodb://localhost:27017/cloud-wardrobe-test-auth';
 
 let dbAvailable = false;
 

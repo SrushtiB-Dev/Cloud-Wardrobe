@@ -1,6 +1,34 @@
 # Cloud-Wardrobe — Project Status
 
-## Current Phase: Phase 3 Complete
+## Current Phase: Phase 4 Complete
+
+### Phase 4: Customer Dashboard, Wishlist & Cart
+**Status:** Completed
+
+#### Completed Work
+- **Unified Customer Dashboard (`CustomerDashboardPage.jsx`)**:
+  - Top overview card with customer avatar/initials, name, email, phone, location, inline `ProfileEditor.jsx` (`PATCH /api/users/profile`), and real quick stats (Active Rentals, Wishlist Items, Cart Items, Listed Outfits).
+  - Two separate tabs (`RENT` and `LEND`) inside the same authenticated customer dashboard, synced with URL query params (`?tab=rent|lend&section=...`).
+  - **RENT Tab**: Active Rentals, Upcoming Rentals, Rental History, Payments & Refunds, Wishlist (`WishlistSection.jsx`), and Cart (`CartSection.jsx`).
+  - **LEND Tab**: Add New Listing UI foundation (`AddListingForm.jsx` with 13 fields, validation, and Admin approval notice), My Listed Clothes, Pending Approval, Approved Listings, Rejected Listings, Incoming Rental Requests, Manage Rentals, My Earnings (`₹0` real data + 90%/10% breakdown), and Payout History.
+- **Persistent Wishlist & Cart**:
+  - Added backend Mongoose models `Wishlist` (`backend/src/models/Wishlist.js`) and `Cart` (`backend/src/models/Cart.js`) with unique per-customer ownership.
+  - Added `backend/src/services/productCatalogService.js` (temporary server-side catalog snapshot mirroring `mockProducts.js`) for product validation, availability checks, and rental date-range validation.
+  - Implemented protected customer-only APIs:
+    - `GET /api/wishlist`, `POST /api/wishlist`, `DELETE /api/wishlist/:productId`
+    - `GET /api/cart`, `POST /api/cart`, `PATCH /api/cart/:productId`, `DELETE /api/cart/:productId`
+  - Added `ShopContext.jsx` and wired `ProductCard.jsx`, `ProductDetailsPage.jsx`, `Navbar.jsx`, `MobileBottomNav.jsx`, `WishlistPage.jsx`, and `CartPage.jsx`.
+
+#### Test Results
+- **Backend tests** (`npm test` in `backend/`): 17/17 tests passed across 4 suites (0 failed, 0 skipped), including MongoDB-backed Auth, Profile, Wishlist, and Cart integration tests.
+- **Frontend build** (`npm run build` in `frontend/`): Passed (`vite v5.4.21`, 1686 modules transformed, 0 errors).
+
+#### Remaining Limitations
+- Product catalog validation on the backend uses a temporary catalog snapshot (`productCatalogService.js`) mirroring `mockProducts.js` until the `Product` Mongoose model and listing persistence are implemented.
+- `AddListingForm.jsx` is a validated UI foundation; listing submission, Cloudinary image uploads, and Admin moderation will be implemented in upcoming phases.
+- Cart displays estimated rental charges, refundable security deposit, and delivery charges separately and is not a confirmed booking; rental booking & Razorpay checkout belong to Phases 5–6.
+
+---
 
 ### Phase 3: Authentication & Backend Foundation
 **Status:** Completed
@@ -100,7 +128,6 @@
 - `npm run build` in `frontend/` passed (`vite v5.4.21`, 1606 modules transformed, 0 errors).
 
 #### Pending Tasks (Next Phases)
-- Phase 4: Customer dashboard & clothing listing management.
 - Phase 5: Rental booking, availability validation, and owner request workflow.
 - Phase 6: Razorpay test mode integration, 10% commission tracking, refunds, and payouts.
 - Phase 7: Admin dashboard & listing moderation.

@@ -1,18 +1,36 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart, CheckCircle2, Clock } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useShop } from '../../context/ShopContext';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=80';
 
 export default function ProductCard({ product }) {
-  const [wishlisted, setWishlisted] = useState(Boolean(product.isWishlisted));
-  const [imgSrc, setImgSrc] = useState(product.image || product.images?.[0] || FALLBACK_IMAGE);
+  const navigate = useNavigate();
+  const { isAuthenticated, isCustomer } = useAuth();
+  const { isInWishlist, toggleWishlist } = useShop();
 
-  const handleToggleWishlist = (e) => {
+  const [imgSrc, setImgSrc] = useState(product.image || product.images?.[0] || FALLBACK_IMAGE);
+  const [toggling, setToggling] = useState(false);
+
+  const wishlisted = isInWishlist(product.id);
+
+  const handleToggleWishlist = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setWishlisted((prev) => !prev);
+    if (!isAuthenticated || !isCustomer) {
+      navigate('/login');
+      return;
+    }
+    if (toggling) return;
+    setToggling(true);
+    try {
+      await toggleWishlist(product.id);
+    } finally {
+      setToggling(false);
+    }
   };
 
   return (

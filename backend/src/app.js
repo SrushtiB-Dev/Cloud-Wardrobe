@@ -4,6 +4,8 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import wishlistRoutes from './routes/wishlistRoutes.js';
+import cartRoutes from './routes/cartRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 export function createApp() {
@@ -31,6 +33,8 @@ export function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
+  app.use('/api/wishlist', wishlistRoutes);
+  app.use('/api/cart', cartRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
