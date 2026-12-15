@@ -141,7 +141,7 @@ export const OCCASIONS = [
 
 export const NEWLY_ADDED_PRODUCTS = MOCK_PRODUCTS.filter((p) => p.isNewArrival);
 
-export const HOW_IT_WORKS_STEPS = [
+export const HOW_IT_WORKS_STEPS = [   
   {
     step: '01',
     title: 'Discover & Select Dates',
