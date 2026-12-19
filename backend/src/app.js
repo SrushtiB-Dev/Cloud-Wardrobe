@@ -6,6 +6,8 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import wishlistRoutes from './routes/wishlistRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
+import productRoutes from './routes/productRoutes.js';
+import adminModerationRoutes from './routes/adminModerationRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 export function createApp() {
@@ -35,6 +37,8 @@ export function createApp() {
   app.use('/api/users', userRoutes);
   app.use('/api/wishlist', wishlistRoutes);
   app.use('/api/cart', cartRoutes);
+  app.use('/api/products', productRoutes);
+  app.use('/api/admin/listings', adminModerationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

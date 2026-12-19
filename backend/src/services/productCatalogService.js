@@ -1,7 +1,9 @@
+import mongoose from 'mongoose';
+import Product, { APPROVAL_STATUSES, LISTING_STATUSES } from '../models/Product.js';
+
 /**
  * Temporary server-side catalog snapshot mirroring frontend mockProducts.js.
- * Used in Phase 4 to validate product IDs, availability, and estimated pricing
- * until the full Product Mongoose model is introduced in Phase 5.
+ * Used as a fallback for mock cw-* IDs alongside real MongoDB Product documents.
  */
 const CATALOG_ITEMS = [
   {
@@ -206,6 +208,53 @@ const CATALOG_MAP = new Map(CATALOG_ITEMS.map((item) => [item.id, item]));
 
 export function getCatalogProductById(productId) {
   return CATALOG_MAP.get(String(productId || '').trim()) || null;
+}
+
+export async function resolveProductById(productId) {
+  const idStr = String(productId || '').trim();
+  if (mongoose.Types.ObjectId.isValid(idStr)) {
+    const doc = await Product.findOne({
+      _id: idStr,
+      approvalStatus: APPROVAL_STATUSES.APPROVED,
+      listingStatus: LISTING_STATUSES.APPROVED,
+    }).populate('owner', 'name address.city');
+    if (!doc) return null;
+    const pub = doc.toPublicObject();
+    pub.ownerId = doc.owner?._id?.toString() || '';
+    return pub;
+  }
+  return getCatalogProductById(idStr);
+}
+
+export async function resolveProductsMap(productIds = []) {
+  const map = new Map();
+  const objectIds = [];
+
+  for (const rawId of productIds) {
+    const idStr = String(rawId || '').trim();
+    if (!idStr) continue;
+    if (mongoose.Types.ObjectId.isValid(idStr)) {
+      objectIds.push(idStr);
+    } else {
+      const mockItem = getCatalogProductById(idStr);
+      if (mockItem) map.set(idStr, mockItem);
+    }
+  }
+
+  if (objectIds.length > 0) {
+    const docs = await Product.find({
+      _id: { $in: objectIds },
+      approvalStatus: APPROVAL_STATUSES.APPROVED,
+      listingStatus: LISTING_STATUSES.APPROVED,
+    }).populate('owner', 'name address.city');
+    for (const doc of docs) {
+      const pub = doc.toPublicObject();
+      pub.ownerId = doc.owner?._id?.toString() || '';
+      map.set(pub.id, pub);
+    }
+  }
+
+  return map;
 }
 
 export function validateRentalDates(product, startDate, endDate) {

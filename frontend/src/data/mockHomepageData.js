@@ -84,7 +84,7 @@ export const SHOP_BY_CATEGORY = [
     slug: 'western-wear',
     count: '310+ Styles',
     image:
-      'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=700&q=80',
+      'https://m.media-amazon.com/images/I/51Q2FhDynaL._SY879_.jpg',
   },
   {
     name: 'Occasion Wear',
@@ -119,7 +119,7 @@ export const OCCASIONS = [
     tag: 'Trending',
     slug: 'cocktail',
     image:
-      'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=800&q=80',
+      'https://m.media-amazon.com/images/I/51Q2FhDynaL._SY879_.jpg',
   },
   {
     title: 'Festive & Puja',

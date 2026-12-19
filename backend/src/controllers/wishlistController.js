@@ -1,11 +1,17 @@
 import Wishlist from '../models/Wishlist.js';
-import { getCatalogProductById } from '../services/productCatalogService.js';
+import {
+  resolveProductById,
+  resolveProductsMap,
+} from '../services/productCatalogService.js';
 import { AppError } from '../utils/AppError.js';
 
-function hydrateWishlist(wishlistDoc) {
-  const items = (wishlistDoc?.items || [])
+async function hydrateWishlist(wishlistDoc) {
+  const rawItems = wishlistDoc?.items || [];
+  const productMap = await resolveProductsMap(rawItems.map((i) => i.productId));
+
+  const items = rawItems
     .map((entry) => {
-      const product = getCatalogProductById(entry.productId);
+      const product = productMap.get(entry.productId);
       if (!product) return null;
       return {
         productId: entry.productId,
@@ -26,7 +32,7 @@ export async function getWishlist(req, res, next) {
     const wishlist = await Wishlist.findOne({ user: req.user._id });
     return res.status(200).json({
       success: true,
-      ...hydrateWishlist(wishlist),
+      ...(await hydrateWishlist(wishlist)),
     });
   } catch (err) {
     return next(err);
@@ -36,7 +42,7 @@ export async function getWishlist(req, res, next) {
 export async function addToWishlist(req, res, next) {
   try {
     const productId = String(req.body.productId || '').trim();
-    const product = getCatalogProductById(productId);
+    const product = await resolveProductById(productId);
     if (!product) {
       return next(new AppError('Product not found in catalog.', 404));
     }
@@ -58,7 +64,7 @@ export async function addToWishlist(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Added to wishlist.',
-      ...hydrateWishlist(wishlist),
+      ...(await hydrateWishlist(wishlist)),
     });
   } catch (err) {
     return next(err);
@@ -78,7 +84,7 @@ export async function removeFromWishlist(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Removed from wishlist.',
-      ...hydrateWishlist(wishlist),
+      ...(await hydrateWishlist(wishlist)),
     });
   } catch (err) {
     return next(err);

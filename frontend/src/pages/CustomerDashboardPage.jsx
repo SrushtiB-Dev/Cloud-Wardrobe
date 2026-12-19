@@ -26,6 +26,8 @@ import ProfileEditor from '../components/dashboard/ProfileEditor';
 import WishlistSection from '../components/dashboard/WishlistSection';
 import CartSection from '../components/dashboard/CartSection';
 import AddListingForm from '../components/dashboard/AddListingForm';
+import MyListingsSection from '../components/dashboard/MyListingsSection';
+import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useShop } from '../context/ShopContext';
 
@@ -87,6 +89,22 @@ export default function CustomerDashboardPage() {
     return initialTab === 'lend' ? 'add-listing' : 'wishlist';
   });
   const [editingProfile, setEditingProfile] = useState(false);
+  const [listedCount, setListedCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/products/my/listings', { params: { limit: 1 } })
+      .then(({ data }) => {
+        if (active && data?.pagination) {
+          setListedCount(data.pagination.total || 0);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Sync URL query params if user navigates via Navbar ("Lend Clothes")
   useEffect(() => {
@@ -214,10 +232,18 @@ export default function CustomerDashboardPage() {
                 <p className="text-xl font-bold text-forest">{cartCount}</p>
                 <p className="text-[11px] font-medium text-charcoal-muted">Cart Items</p>
               </button>
-              <div className="bg-ivory rounded-xl p-3.5 border border-charcoal/10 text-center">
-                <p className="text-xl font-bold text-forest">0</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('lend');
+                  setActiveSection('my-listings');
+                  setSearchParams({ tab: 'lend', section: 'my-listings' });
+                }}
+                className="bg-ivory rounded-xl p-3.5 border border-charcoal/10 text-center hover:border-forest transition-colors"
+              >
+                <p className="text-xl font-bold text-forest">{listedCount}</p>
                 <p className="text-[11px] font-medium text-charcoal-muted">Listed Outfits</p>
-              </div>
+              </button>
             </div>
           </div>
         </section>
@@ -332,35 +358,37 @@ export default function CustomerDashboardPage() {
             )}
 
             {/* LEND SECTIONS */}
-            {activeTab === 'lend' && activeSection === 'add-listing' && <AddListingForm />}
+            {activeTab === 'lend' && activeSection === 'add-listing' && (
+              <AddListingForm
+                onSuccess={() => {
+                  setListedCount((c) => c + 1);
+                  selectSection('my-listings');
+                }}
+              />
+            )}
             {activeTab === 'lend' && activeSection === 'my-listings' && (
-              <EmptyDashboardState
-                icon={Shirt}
-                title="No Listed Clothes Yet"
-                description="Your submitted clothing listings will appear here once listing persistence is connected."
-                ctaText="Open Add Listing Form"
-                onCtaClick={() => selectSection('add-listing')}
+              <MyListingsSection
+                statusFilter="all"
+                onAddNewClick={() => selectSection('add-listing')}
+                onListingsLoaded={setListedCount}
               />
             )}
             {activeTab === 'lend' && activeSection === 'pending-approval' && (
-              <EmptyDashboardState
-                icon={Clock}
-                title="No Pending Listings"
-                description="Every newly submitted listing starts as Pending until reviewed by an Admin."
+              <MyListingsSection
+                statusFilter="pending"
+                onAddNewClick={() => selectSection('add-listing')}
               />
             )}
             {activeTab === 'lend' && activeSection === 'approved-listings' && (
-              <EmptyDashboardState
-                icon={CheckCircle2}
-                title="No Approved Listings"
-                description="Admin-approved listings that are publicly visible in the marketplace will appear here."
+              <MyListingsSection
+                statusFilter="approved"
+                onAddNewClick={() => selectSection('add-listing')}
               />
             )}
             {activeTab === 'lend' && activeSection === 'rejected-listings' && (
-              <EmptyDashboardState
-                icon={XCircle}
-                title="No Rejected Listings"
-                description="If an Admin rejects a listing, the rejection reason will be shown here so you can update and resubmit."
+              <MyListingsSection
+                statusFilter="rejected"
+                onAddNewClick={() => selectSection('add-listing')}
               />
             )}
             {activeTab === 'lend' && activeSection === 'incoming-requests' && (

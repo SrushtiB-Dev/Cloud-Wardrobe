@@ -1,6 +1,38 @@
 # Cloud-Wardrobe — Project Status
 
-## Current Phase: Phase 4 Complete
+## Current Phase: Phase 5 Complete
+
+### Phase 5: Customer Clothing Listing System
+**Status:** Completed
+
+#### Completed Work
+- **MongoDB `Product` Model (`backend/src/models/Product.js`)**:
+  - Owner reference (`User`), title, unique slug, category/categorySlug, gender, brand, size, condition, description, pricePerDay, securityDeposit, deliveryCharge, deliveryDetails, occasion/occasionSlug, images (`[{ url, publicId }]`), available & bookedRanges, listingStatus (`pending`, `approved`, `rejected`, `unavailable`, `archived`), approvalStatus (`pending`, `approved`, `rejected`), adminRemarks, reviewedBy/reviewedAt, and `pendingRevision` versioning fields + text/compound indexes.
+- **Listing Approval & Revision Versioning Policy**:
+  - New listings start as `pending` and never appear publicly before Admin approval.
+  - Major edits on an already-approved listing preserve the approved public version untouched and store proposed changes in `pendingRevision` (blocking conflicting second pending revisions with `409 Conflict`).
+  - Minor updates (`available`, `bookedRanges`) update directly without re-approval and cannot bypass major-edit rules.
+  - Admin approval of a revision atomically publishes `proposedData` and cleans up replaced Cloudinary images; rejection records remarks and leaves the previously approved listing live.
+- **Cloudinary Integration (`backend/src/services/cloudinaryService.js`, `backend/src/middleware/uploadMiddleware.js`)**:
+  - Multer memory upload with JPEG/PNG/WebP and 5 MB / 5-file limits, Cloudinary stream upload, and safe asset cleanup. Returns `503` honestly when Cloudinary credentials are not configured.
+- **Customer, Public & Admin Moderation APIs**:
+  - Customer (`backend/src/routes/productRoutes.js`): `POST /api/products/upload-images`, `POST /api/products`, `GET /api/products/my/listings`, `GET /api/products/my/:id`, `PATCH /api/products/my/:id`, `POST /api/products/my/:id/revision`, `PATCH /api/products/my/:id/availability`, `DELETE /api/products/my/:id`.
+  - Public: `GET /api/products` (pagination, filtering, sorting, approved+available only, safe owner info) and `GET /api/products/:idOrSlug`.
+  - Admin Moderation (`backend/src/routes/adminModerationRoutes.js`): `GET /api/admin/listings`, `GET /api/admin/listings/revisions`, `GET /api/admin/listings/:id`, `PATCH /api/admin/listings/:id/approve`, `PATCH /api/admin/listings/:id/reject`, `PATCH /api/admin/listings/:id/revision/approve`, `PATCH /api/admin/listings/:id/revision/reject`.
+- **Frontend Integration**:
+  - Updated `productService.js`, `TrendingNow.jsx`, `NewlyAdded.jsx`, and `ProductDetailsPage.jsx` (with self-rental prevention) to use backend `/api/products` with clean development fallback to `MOCK_PRODUCTS` only when DB has no approved listings or API is offline.
+  - Connected Customer LEND tab (`AddListingForm.jsx` with Cloudinary upload + edit/revision support, `MyListingsSection.jsx`, `CustomerDashboardPage.jsx`).
+
+#### Test Results
+- **Backend tests** (`npm test` in `backend/`): 18/21 tests passed across 6 suites (0 failed, 3 DB-backed integration tests skipped because local MongoDB service is stopped).
+- **Frontend build** (`npm run build` in `frontend/`): Passed (`vite v5.4.21`, 1687 modules transformed, 0 errors).
+
+#### Remaining Limitations
+- Local MongoDB service was stopped during verification, so the 3 DB-backed integration suites (Auth, Shop, Products) were skipped.
+- Cloudinary credentials in `backend/.env` are required for file uploads (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`).
+- Rental booking workflow, Razorpay payments, 10% commission, payouts, and the full Admin Dashboard UI belong to upcoming phases.
+
+---
 
 ### Phase 4: Customer Dashboard, Wishlist & Cart
 **Status:** Completed
@@ -128,7 +160,6 @@
 - `npm run build` in `frontend/` passed (`vite v5.4.21`, 1606 modules transformed, 0 errors).
 
 #### Pending Tasks (Next Phases)
-- Phase 5: Rental booking, availability validation, and owner request workflow.
-- Phase 6: Razorpay test mode integration, 10% commission tracking, refunds, and payouts.
+- Phase 6: Rental booking workflow, Razorpay test mode integration, 10% commission tracking, refunds, and payouts.
 - Phase 7: Admin dashboard & listing moderation.
 - Phase 8: Integration testing, responsiveness audit, and bug fixes.

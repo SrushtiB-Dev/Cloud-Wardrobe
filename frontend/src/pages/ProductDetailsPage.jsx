@@ -28,7 +28,7 @@ const FALLBACK_IMAGE =
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, isCustomer } = useAuth();
+  const { user, isAuthenticated, isCustomer } = useAuth();
   const { isInWishlist, toggleWishlist, addToCart } = useShop();
 
   const [product, setProduct] = useState(null);
@@ -185,7 +185,10 @@ export default function ProductDetailsPage() {
   const gallery = product.images?.length ? product.images : [product.image || FALLBACK_IMAGE];
   const currentImg = gallery[selectedImgIdx] || FALLBACK_IMAGE;
 
+  const isOwnListing = Boolean(user && product?.owner?.id && user.id === product.owner.id);
+
   const canRent =
+    !isOwnListing &&
     Boolean(startDate && endDate) &&
     rentalSummary.isAvailable &&
     !rentalSummary.dateError;
@@ -463,6 +466,13 @@ export default function ProductDetailsPage() {
                 </div>
               )}
 
+              {isOwnListing && (
+                <div className="flex items-center gap-2 text-xs font-medium text-charcoal bg-ivory border border-gold/40 px-3.5 py-2.5 rounded-lg">
+                  <AlertCircle className="w-4 h-4 text-gold-dark shrink-0" />
+                  <span>This is your own listing. Customers cannot rent their own outfits.</span>
+                </div>
+              )}
+
               {/* Actions */}
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
@@ -473,7 +483,9 @@ export default function ProductDetailsPage() {
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>
-                    {addingToCart
+                    {isOwnListing
+                      ? 'Your Own Listing'
+                      : addingToCart
                       ? 'Adding...'
                       : startDate && endDate
                       ? 'Add to Rental Cart'

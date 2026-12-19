@@ -1,8 +1,21 @@
+import { useState, useEffect } from 'react';
 import SectionHeader from '../common/SectionHeader';
 import ProductGrid from '../product/ProductGrid';
-import { TRENDING_PRODUCTS } from '../../data/mockHomepageData';
+import { fetchProducts } from '../../services/productService';
 
 export default function TrendingNow() {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchProducts({ sort: 'recommended', limit: 4 }).then((items) => {
+      if (active) setProducts((items || []).slice(0, 4));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section id="trending-now" className="py-10 sm:py-14 bg-white border-y border-charcoal/10">
       <div className="container-marketplace">
@@ -13,7 +26,7 @@ export default function TrendingNow() {
           actionText="Browse All"
           actionLink="/products?sort=recommended"
         />
-        <ProductGrid products={TRENDING_PRODUCTS} />
+        <ProductGrid products={products} />
       </div>
     </section>
   );

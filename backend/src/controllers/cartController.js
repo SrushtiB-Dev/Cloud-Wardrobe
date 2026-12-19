@@ -1,18 +1,22 @@
 import Cart from '../models/Cart.js';
 import {
-  getCatalogProductById,
+  resolveProductById,
+  resolveProductsMap,
   validateRentalDates,
 } from '../services/productCatalogService.js';
 import { AppError } from '../utils/AppError.js';
 
-function buildCartResponse(cartDoc) {
+async function buildCartResponse(cartDoc) {
+  const rawItems = cartDoc?.items || [];
+  const productMap = await resolveProductsMap(rawItems.map((i) => i.productId));
+
   const hydratedItems = [];
   let totalRentalCharges = 0;
   let totalSecurityDeposit = 0;
   let totalDeliveryCharges = 0;
 
-  for (const entry of cartDoc?.items || []) {
-    const product = getCatalogProductById(entry.productId);
+  for (const entry of rawItems) {
+    const product = productMap.get(entry.productId);
     if (!product) continue;
 
     const start = new Date(`${entry.startDate}T00:00:00Z`);
@@ -66,7 +70,7 @@ export async function getCart(req, res, next) {
     const cart = await Cart.findOne({ user: req.user._id });
     return res.status(200).json({
       success: true,
-      ...buildCartResponse(cart),
+      ...(await buildCartResponse(cart)),
     });
   } catch (err) {
     return next(err);
@@ -79,7 +83,11 @@ export async function addToCart(req, res, next) {
     const startDate = String(req.body.startDate || '').trim();
     const endDate = String(req.body.endDate || '').trim();
 
-    const product = getCatalogProductById(productId);
+    const product = await resolveProductById(productId);
+    if (product && product.ownerId && product.ownerId === req.user._id.toString()) {
+      return next(new AppError('You cannot rent your own clothing listing.', 400));
+    }
+
     const check = validateRentalDates(product, startDate, endDate);
     if (!check.valid) {
       return next(new AppError(check.message, product ? 400 : 404));
@@ -105,7 +113,7 @@ export async function addToCart(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Added to rental cart.',
-      ...buildCartResponse(cart),
+      ...(await buildCartResponse(cart)),
     });
   } catch (err) {
     return next(err);
@@ -128,7 +136,7 @@ export async function updateCartItemDates(req, res, next) {
       return next(new AppError('Cart item not found.', 404));
     }
 
-    const product = getCatalogProductById(productId);
+    const product = await resolveProductById(productId);
     const check = validateRentalDates(product, startDate, endDate);
     if (!check.valid) {
       return next(new AppError(check.message, 400));
@@ -141,7 +149,7 @@ export async function updateCartItemDates(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Rental dates updated.',
-      ...buildCartResponse(cart),
+      ...(await buildCartResponse(cart)),
     });
   } catch (err) {
     return next(err);
@@ -161,7 +169,7 @@ export async function removeFromCart(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Removed from rental cart.',
-      ...buildCartResponse(cart),
+      ...(await buildCartResponse(cart)),
     });
   } catch (err) {
     return next(err);
