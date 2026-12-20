@@ -103,7 +103,7 @@ export const MOCK_PRODUCTS = [
     description:
       'Slim-fit midnight navy velvet tuxedo jacket with satin shawl lapels and matching tailored trousers. Ideal for receptions, cocktail evenings, and black-tie galas.',
     image:
-      'https://m.media-amazon.com/images/I/51Q2FhDynaL._SY879_.jpg',
+      'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=80',
     images: [
       'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=80',
       'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',

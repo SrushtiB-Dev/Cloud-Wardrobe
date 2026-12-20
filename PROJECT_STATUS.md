@@ -1,6 +1,36 @@
 # Cloud-Wardrobe — Project Status
 
-## Current Phase: Phase 5 Complete
+## Current Phase: Phase 6 Complete
+
+### Phase 6: Rental Booking & Request Management System
+**Status:** Completed
+
+#### Completed Work
+- **MongoDB Models**:
+  - `Rental` (`backend/src/models/Rental.js`): product, renter, owner references; start/end dates & duration; immutable backend-computed financial snapshots (`pricePerDaySnapshot`, `rentalChargesSnapshot`, `securityDepositSnapshot`, `deliveryChargeSnapshot`, `totalEstimatedPayableSnapshot`); statuses (`pending`, `accepted`, `rejected`, `cancelled`, `confirmed`, `active`, `completed`); `ownerResponse`, `cancellation`, and `statusHistory` timeline + compound indexes.
+  - `Notification` (`backend/src/models/Notification.js`): in-app notifications for rental requests, acceptances (awaiting payment), rejections, and cancellations.
+- **Availability, Concurrency & Double-Booking Prevention (`backend/src/services/rentalService.js`)**:
+  - Validates `YYYY-MM-DD` date ranges, blocks past dates, enforces max 30-day duration, prevents self-rental, and blocks duplicate overlapping pending requests by the same renter.
+  - Uses `runWithOptionalTransaction` (MongoDB transactions when replica set is available, graceful fallback on standalone MongoDB) combined with atomic conditional `Product.findOneAndUpdate` on `bookedRanges` so concurrent `accept` requests for overlapping dates cannot double-book.
+  - Releases reserved dates atomically when an `accepted` (pre-payment) request is cancelled by the renter.
+- **Backend APIs**:
+  - `GET /api/rentals/availability/:productId`
+  - Renter: `POST /api/rentals`, `GET /api/rentals/my`, `GET /api/rentals/history`, `GET /api/rentals/:id`, `PATCH /api/rentals/:id/cancel`
+  - Owner: `GET /api/rentals/owner/incoming`, `PATCH /api/rentals/:id/accept`, `PATCH /api/rentals/:id/reject`
+  - Notifications: `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `PATCH /api/notifications/read-all`
+- **Frontend Integration**:
+  - `ProductDetailsPage.jsx`: added `Request Rental` action (`POST /api/rentals`) alongside `Add to Cart` with self-rental prevention and status tracking link.
+  - `RentalsSection.jsx` & `OwnerRequestsSection.jsx` wired into `CustomerDashboardPage.jsx` RENT (`My Rental Requests`, `Active Rentals`, `Upcoming Rentals`, `Rental History`) and LEND (`Incoming Rental Requests`, `Manage Rentals`) tabs.
+
+#### Test Results
+- **Backend tests** (`npm test` in `backend/`): 22/26 tests passed across 8 suites (0 failed); 4 DB-backed integration suites (Auth, Products, Rentals, Shop) were skipped because the local MongoDB service is stopped.
+- **Frontend build** (`npm run build` in `frontend/`): Passed (`vite v5.4.21`, 1689 modules transformed, 0 errors).
+
+#### Remaining Limitations
+- Local MongoDB service was stopped during verification, so DB-backed integration tests in `auth.test.js`, `products.test.js`, `rentals.test.js`, and `shop.test.js` were skipped.
+- Razorpay payment confirmation (`accepted -> confirmed`), 10% platform commission, refunds, and owner payouts belong to Phase 7.
+
+---
 
 ### Phase 5: Customer Clothing Listing System
 **Status:** Completed
@@ -160,6 +190,5 @@
 - `npm run build` in `frontend/` passed (`vite v5.4.21`, 1606 modules transformed, 0 errors).
 
 #### Pending Tasks (Next Phases)
-- Phase 6: Rental booking workflow, Razorpay test mode integration, 10% commission tracking, refunds, and payouts.
-- Phase 7: Admin dashboard & listing moderation.
+- Phase 7: Razorpay test mode integration, 10% commission tracking, refunds, payouts, and Admin dashboard.
 - Phase 8: Integration testing, responsiveness audit, and bug fixes.

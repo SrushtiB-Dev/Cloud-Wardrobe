@@ -8,6 +8,8 @@ import wishlistRoutes from './routes/wishlistRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import adminModerationRoutes from './routes/adminModerationRoutes.js';
+import rentalRoutes from './routes/rentalRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 export function createApp() {
@@ -39,6 +41,8 @@ export function createApp() {
   app.use('/api/cart', cartRoutes);
   app.use('/api/products', productRoutes);
   app.use('/api/admin/listings', adminModerationRoutes);
+  app.use('/api/rentals', rentalRoutes);
+  app.use('/api/notifications', notificationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

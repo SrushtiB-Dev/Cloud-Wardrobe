@@ -20,7 +20,7 @@ import ProductGrid from '../components/product/ProductGrid';
 import { fetchProductById, isProductAvailableForDates } from '../services/productService';
 import { useAuth } from '../context/AuthContext';
 import { useShop } from '../context/ShopContext';
-import { getApiErrorMessage } from '../services/api';
+import api, { getApiErrorMessage } from '../services/api';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80';
@@ -42,6 +42,8 @@ export default function ProductDetailsPage() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [cartFeedback, setCartFeedback] = useState({ type: '', message: '' });
   const [addingToCart, setAddingToCart] = useState(false);
+  const [submittingRequest, setSubmittingRequest] = useState(false);
+  const [requestFeedback, setRequestFeedback] = useState({ type: '', message: '' });
 
   const wishlisted = product ? isInWishlist(product.id) : false;
 
@@ -75,6 +77,44 @@ export default function ProductDetailsPage() {
       });
     } finally {
       setAddingToCart(false);
+    }
+  };
+
+  const handleRequestRental = async () => {
+    setRequestFeedback({ type: '', message: '' });
+    if (!isAuthenticated || !isCustomer) {
+      navigate('/login');
+      return;
+    }
+    if (!startDate || !endDate) {
+      setRequestFeedback({ type: 'error', message: 'Please select rental start and return dates.' });
+      return;
+    }
+    if (String(product.id).startsWith('cw-')) {
+      setRequestFeedback({
+        type: 'error',
+        message: 'Sample catalog outfits cannot be booked. Please submit a request on a database-approved listing.',
+      });
+      return;
+    }
+    setSubmittingRequest(true);
+    try {
+      const { data } = await api.post('/rentals', {
+        productId: product.id,
+        startDate,
+        endDate,
+      });
+      setRequestFeedback({
+        type: 'success',
+        message: data.message || 'Rental request sent to the owner!',
+      });
+    } catch (err) {
+      setRequestFeedback({
+        type: 'error',
+        message: getApiErrorMessage(err, 'Unable to submit rental request.'),
+      });
+    } finally {
+      setSubmittingRequest(false);
     }
   };
 
@@ -473,24 +513,49 @@ export default function ProductDetailsPage() {
                 </div>
               )}
 
+              {requestFeedback.message && (
+                <div
+                  className={`flex items-center justify-between gap-2 text-xs font-medium px-3.5 py-2.5 rounded-lg border ${
+                    requestFeedback.type === 'success'
+                      ? 'bg-forest/10 border-forest/20 text-forest'
+                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                  }`}
+                >
+                  <span>{requestFeedback.message}</span>
+                  {requestFeedback.type === 'success' && (
+                    <Link to="/dashboard?tab=rent&section=my-requests" className="font-bold underline">
+                      Track Request
+                    </Link>
+                  )}
+                </div>
+              )}
+
               {/* Actions */}
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
                   type="button"
-                  disabled={!canRent || addingToCart}
-                  onClick={handleAddToCart}
+                  disabled={!canRent || submittingRequest}
+                  onClick={handleRequestRental}
                   className="btn-primary flex-1 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <ShoppingBag className="w-4 h-4" />
                   <span>
                     {isOwnListing
                       ? 'Your Own Listing'
-                      : addingToCart
-                      ? 'Adding...'
+                      : submittingRequest
+                      ? 'Sending Request...'
                       : startDate && endDate
-                      ? 'Add to Rental Cart'
+                      ? 'Request Rental'
                       : 'Select Dates to Rent'}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!canRent || addingToCart}
+                  onClick={handleAddToCart}
+                  className="btn-secondary py-3 px-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>{addingToCart ? 'Adding...' : 'Add to Cart'}</span>
                 </button>
                 <button
                   type="button"

@@ -27,13 +27,16 @@ import WishlistSection from '../components/dashboard/WishlistSection';
 import CartSection from '../components/dashboard/CartSection';
 import AddListingForm from '../components/dashboard/AddListingForm';
 import MyListingsSection from '../components/dashboard/MyListingsSection';
+import RentalsSection from '../components/dashboard/RentalsSection';
+import OwnerRequestsSection from '../components/dashboard/OwnerRequestsSection';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useShop } from '../context/ShopContext';
 
 const RENT_SECTIONS = [
+  { id: 'my-requests', label: 'My Rental Requests', icon: Clock },
   { id: 'active-rentals', label: 'Active Rentals', icon: Calendar },
-  { id: 'upcoming-rentals', label: 'Upcoming Rentals', icon: Clock },
+  { id: 'upcoming-rentals', label: 'Upcoming Rentals', icon: CheckCircle2 },
   { id: 'rental-history', label: 'Rental History', icon: History },
   { id: 'payments-refunds', label: 'Payments & Refunds', icon: CreditCard },
   { id: 'wishlist', label: 'Wishlist', icon: Heart },
@@ -324,36 +327,39 @@ export default function CustomerDashboardPage() {
             {/* RENT SECTIONS */}
             {activeTab === 'rent' && activeSection === 'wishlist' && <WishlistSection />}
             {activeTab === 'rent' && activeSection === 'cart' && <CartSection />}
+            {activeTab === 'rent' && activeSection === 'my-requests' && (
+              <RentalsSection
+                group="requests"
+                emptyTitle="No Pending or Accepted Requests"
+                emptyDescription="Submit a rental request on any approved outfit to track owner approval and payment readiness here."
+              />
+            )}
             {activeTab === 'rent' && activeSection === 'active-rentals' && (
-              <EmptyDashboardState
-                icon={Calendar}
-                title="No Active Rentals"
-                description="Outfits you are currently renting will appear here once rental bookings are enabled in Phase 5."
-                ctaText="Browse Outfits"
-                ctaTo="/products"
+              <RentalsSection
+                group="active"
+                emptyTitle="No Active Rentals"
+                emptyDescription="Outfits you are currently wearing during an active rental period will appear here."
               />
             )}
             {activeTab === 'rent' && activeSection === 'upcoming-rentals' && (
-              <EmptyDashboardState
-                icon={Clock}
-                title="No Upcoming Rentals"
-                description="Confirmed future rental bookings will appear here with dispatch tracking."
-                ctaText="Explore Collection"
-                ctaTo="/products"
+              <RentalsSection
+                group="upcoming"
+                emptyTitle="No Upcoming Confirmed Rentals"
+                emptyDescription="Confirmed rentals (after Phase 7 payment verification) will appear here with dispatch tracking."
               />
             )}
             {activeTab === 'rent' && activeSection === 'rental-history' && (
-              <EmptyDashboardState
-                icon={History}
-                title="No Past Rentals Yet"
-                description="Completed and returned rentals will be recorded here for your reference."
+              <RentalsSection
+                group="history"
+                emptyTitle="No Past Rentals Yet"
+                emptyDescription="Completed, cancelled, and declined rental requests will be recorded here."
               />
             )}
             {activeTab === 'rent' && activeSection === 'payments-refunds' && (
               <EmptyDashboardState
                 icon={CreditCard}
                 title="No Payments or Refunds Yet"
-                description="Razorpay rental payments and refundable security deposit statuses will appear here once checkout is enabled in Phase 6."
+                description="Razorpay rental payments and refundable security deposit statuses will appear here once checkout is enabled in Phase 7."
               />
             )}
 
@@ -392,17 +398,17 @@ export default function CustomerDashboardPage() {
               />
             )}
             {activeTab === 'lend' && activeSection === 'incoming-requests' && (
-              <EmptyDashboardState
-                icon={Inbox}
-                title="No Incoming Rental Requests"
-                description="When customers book your approved outfits, you can accept or reject requests here in Phase 5."
+              <OwnerRequestsSection
+                group="incoming"
+                emptyTitle="No Incoming Rental Requests"
+                emptyDescription="When fellow customers request to rent your approved outfits, you can accept or decline them here."
               />
             )}
             {activeTab === 'lend' && activeSection === 'manage-rentals' && (
-              <EmptyDashboardState
-                icon={Settings}
-                title="No Active Lent Outfits"
-                description="Track dispatch, active rental duration, and return inspection for your lent outfits here."
+              <OwnerRequestsSection
+                group="managed"
+                emptyTitle="No Managed Rentals Yet"
+                emptyDescription="Accepted, confirmed, active, and completed rentals for your listed outfits will appear here."
               />
             )}
             {activeTab === 'lend' && activeSection === 'my-earnings' && (
